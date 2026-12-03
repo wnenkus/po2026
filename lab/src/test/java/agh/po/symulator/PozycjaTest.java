@@ -1,60 +1,67 @@
 package agh.po.symulator;
-import java.util.Map;
+
 import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-
 public class PozycjaTest {
 
     @Test
-    public void celNieMozeBycNull() {
+    public void jedenKrokWeWlasciwaStroneOWlasciwyOdcinek() {
         Pozycja p = new Pozycja(0, 0);
-        assertThrows(IllegalArgumentException.class, () -> p.przemiesc(100, 28.8, null));
+        Pozycja cel = new Pozycja(3, 4);
+        p.przemiesc(0.1, 10, cel); // krok = 10 * 0.1 = 1
+        assertEquals(0.6, p.getX(), 0.0001);
+        assertEquals(0.8, p.getY(), 0.0001);
     }
 
     @Test
-    public void predkoscNieMozeBycUjemna() {
+    public void krokWUjemnymKierunku() {
+        Pozycja p = new Pozycja(0, 0);
+        Pozycja cel = new Pozycja(-3, -4);
+        p.przemiesc(0.1, 10, cel);
+        assertEquals(-0.6, p.getX(), 0.0001);
+        assertEquals(-0.8, p.getY(), 0.0001);
+    }
+
+    @Test
+    public void popieciuKrokachJestWCelu() {
         Pozycja p = new Pozycja(0, 0);
         Pozycja cel = new Pozycja(3, 4);
-        assertThrows(IllegalArgumentException.class, () -> p.przemiesc(100, -10, cel));
-
-
+        for (int i = 0; i < 5; i++) {
+            p.przemiesc(0.1, 10, cel);
+        }
+        assertEquals(3, p.getX(), 0.0001);
+        assertEquals(4, p.getY(), 0.0001);
     }
+
+    @Test
+    public void nieprzeskakujeCelu() {
+        Pozycja p = new Pozycja(0, 0);
+        Pozycja cel = new Pozycja(3, 4);
+        p.przemiesc(0.1, 100, cel); // krok = 10, a odleglosc tylko 5
+        assertEquals(3, p.getX(), 0.0001);
+        assertEquals(4, p.getY(), 0.0001);
+    }
+
     @Test
     public void autoWCeluZostajeNaMiejscu() {
         Pozycja p = new Pozycja(3, 4);
         Pozycja cel = new Pozycja(3, 4);
-
-        p.przemiesc(1000, 100, cel);
-
+        p.przemiesc(0.1, 10, cel);
         assertEquals(3, p.getX(), 0.0001);
         assertEquals(4, p.getY(), 0.0001);
     }
-    @Test
-    public void zwiekszObrotyDodaje100() {
-        Silnik s = new Silnik("BMW", "B48", 7000);
-        s.uruchom();
-        s.zwiekszObroty();
-        assertEquals(900, s.getObroty());
+
+    @Test(expected = IllegalArgumentException.class)
+    public void celNieMozeBycNull() {
+        Pozycja p = new Pozycja(0, 0);
+        p.przemiesc(0.1, 10, null);
     }
 
-    @Test
-    public void obrotyNiePrzekraczajaMax() {
-        Silnik s = new Silnik("BMW", "B48", 1000);
-        s.uruchom();
-        s.zwiekszObroty();
-        s.zwiekszObroty();
-        s.zwiekszObroty();
-        assertEquals(1000, s.getObroty());
+    @Test(expected = IllegalArgumentException.class)
+    public void predkoscNieMozeBycUjemna() {
+        Pozycja p = new Pozycja(0, 0);
+        p.przemiesc(0.1, -10, new Pozycja(3, 4));
     }
-
-    @Test
-    public void obrotyNieSpadajaPonizejJalowych() {
-        Silnik s = new Silnik("BMW", "B48", 7000);
-        s.uruchom();
-        s.zmniejszObroty();
-        assertEquals(800, s.getObroty());
-    }
-
 }

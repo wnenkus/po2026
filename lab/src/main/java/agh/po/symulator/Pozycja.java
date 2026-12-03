@@ -1,12 +1,8 @@
 package agh.po.symulator;
 
 public class Pozycja {
-    public static final double a = 0.036;          // stala do wzoru na predkosc (km/h)
-    private static final double kmhNaMms = 3600;    // km/h -> metry na milisekunde
-    private static final double krok = 1;           // jeden kroczek = 1 ms
-
-    private double x; // w metrach
-    private double y; // w metrach
+    private double x;
+    private double y;
 
     public Pozycja(double x, double y) {
         this.x = x;
@@ -23,8 +19,8 @@ public class Pozycja {
         y = y + deltaY;
     }
 
-    // dt - ile ms jedziemy, v - predkosc w km/h, cel - dokad jedziemy
-    public void przemiesc(int dt, double v, Pozycja cel) {
+    // jeden krok symulacji: dt - czas kroku w sekundach, v - predkosc (jednostki/s), cel - dokad jedziemy
+    public void przemiesc(double dt, double v, Pozycja cel) {
         if (cel == null) {
             throw new IllegalArgumentException("Cel nie moze byc null");
         }
@@ -32,27 +28,29 @@ public class Pozycja {
             throw new IllegalArgumentException("Predkosc nie moze byc ujemna");
         }
 
-        double vMs = v / kmhNaMms; // km/h -> metry na milisekunde
+        double dx = cel.x - x;
+        double dy = cel.y - y;
+        double odleglosc = Math.sqrt(dx * dx + dy * dy); // Pitagoras
+        double krok = v * dt;                            // ile przejedziemy w czasie dt
 
-        for (double t = 0; t < dt; t = t + krok) {
-            double odleglosc = Math.sqrt(Math.pow(cel.x - x, 2) + Math.pow(cel.y - y, 2));
-
-            if (odleglosc <= vMs * krok) {
-                // dojechalismy - stajemy na celu
-                ustawPozycje(cel.x, cel.y);
-                break;
-            }
-
-            double dx = vMs * krok * (cel.x - x) / odleglosc;
-            double dy = vMs * krok * (cel.y - y) / odleglosc;
-            aktualizujPozycje(dx, dy);
+        // stoimy w celu albo krok siega celu -> ustawiamy sie dokladnie w celu (bez przeskoku)
+        if (krok >= odleglosc) {
+            ustawPozycje(cel.x, cel.y);
+            return;
         }
+
+        // wektor do celu dzielimy przez jego dlugosc (normalizacja) i mnozymy przez dlugosc kroku
+        aktualizujPozycje(dx / odleglosc * krok, dy / odleglosc * krok);
     }
 
+    public boolean jestW(Pozycja inna) {
+        return x == inna.x && y == inna.y;
+    }
 
     public String getPozycja() {
-        return "x = " + x + " m, y = " + y + " m";
+        return "x = " + x + ", y = " + y;
     }
+
     public double getX() {
         return x;
     }
@@ -60,5 +58,4 @@ public class Pozycja {
     public double getY() {
         return y;
     }
-
 }

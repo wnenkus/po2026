@@ -1,4 +1,5 @@
 package agh.po.symulator;
+
 public class SkrzyniaBiegow extends Komponent {
     private int aktualnyBieg;
     private int iloscBiegow;
@@ -11,13 +12,19 @@ public class SkrzyniaBiegow extends Komponent {
         aktualnyBieg = 0;
     }
 
-    public void zwiekszBieg() {
+    public void zwiekszBieg() throws Exception {
+        if (!sprzeglo.getStanSprzegla()) {
+            throw new Exception("Nie mozna zmienic biegu bez wcisnietego sprzegla");
+        }
         if (aktualnyBieg < iloscBiegow) {
             aktualnyBieg++;
         }
     }
 
-    public void zmniejszBieg() {
+    public void zmniejszBieg() throws Exception {
+        if (!sprzeglo.getStanSprzegla()) {
+            throw new Exception("Nie mozna zmienic biegu bez wcisnietego sprzegla");
+        }
         if (aktualnyBieg > 0) {
             aktualnyBieg--;
         }
@@ -31,8 +38,11 @@ public class SkrzyniaBiegow extends Komponent {
         return aktualnyBieg;
     }
 
+    public int getIloscBiegow() {
+        return iloscBiegow;
+    }
+
     public Sprzeglo getSprzeglo() {
         return sprzeglo;
     }
 }
-
