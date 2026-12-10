@@ -15,7 +15,8 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+<BorderPane fx:controller="agh.po.symulatorgui.SamochodController"
+            xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             style="-fx-font-size: 11px;">
 
     <!-- LEWA STRONA: zwijane panele z danymi samochodu i jego czesci -->
@@ -28,17 +29,17 @@
                     <VBox spacing="6">
                         <GridPane hgap="5" vgap="4">
                             <Label text="Model" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                            <TextField fx:id="modelTextField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="modelTextField" editable="false" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                             <Label text="Nr rejestracyjny" minWidth="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                            <TextField fx:id="registrationTextField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <TextField fx:id="registrationTextField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                             <Label text="Waga" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                            <TextField fx:id="carWeightTextField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <TextField fx:id="carWeightTextField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                             <Label text="Prędkość" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                            <TextField fx:id="speedTextField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <TextField fx:id="speedTextField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                         </GridPane>
                         <HBox spacing="5">
-                            <Button fx:id="startButton" text="Włącz"/>
-                            <Button fx:id="stopButton" text="Wyłącz"/>
+                            <Button fx:id="startButton" text="Włącz" onAction="#onStartButton"/>
+                            <Button fx:id="stopButton" text="Wyłącz" onAction="#onStopButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -48,17 +49,17 @@
                     <VBox spacing="6">
                         <GridPane hgap="5" vgap="4">
                             <Label text="Nazwa" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                            <TextField fx:id="gearboxNameTextField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="gearboxNameTextField" editable="false" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                             <Label text="Cena" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                            <TextField fx:id="gearboxPriceTextField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <TextField fx:id="gearboxPriceTextField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                             <Label text="Waga" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                            <TextField fx:id="gearboxWeightTextField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <TextField fx:id="gearboxWeightTextField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                             <Label text="Bieg" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                            <TextField fx:id="gearTextField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <TextField fx:id="gearTextField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                         </GridPane>
                         <HBox spacing="5">
-                            <Button fx:id="gearUpButton" text="Zwiększ bieg"/>
-                            <Button fx:id="gearDownButton" text="Zmniejsz bieg"/>
+                            <Button fx:id="gearUpButton" text="Zwiększ bieg" onAction="#onGearUpButton"/>
+                            <Button fx:id="gearDownButton" text="Zmniejsz bieg" onAction="#onGearDownButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -68,17 +69,17 @@
                     <VBox spacing="6">
                         <GridPane hgap="5" vgap="4">
                             <Label text="Nazwa" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                            <TextField fx:id="engineNameTextField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="engineNameTextField" editable="false" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                             <Label text="Cena" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                            <TextField fx:id="enginePriceTextField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <TextField fx:id="enginePriceTextField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                             <Label text="Waga" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                            <TextField fx:id="engineWeightTextField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <TextField fx:id="engineWeightTextField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                             <Label text="Obroty" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                            <TextField fx:id="rpmTextField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <TextField fx:id="rpmTextField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                         </GridPane>
                         <HBox spacing="5">
-                            <Button fx:id="throttleUpButton" text="Dodaj gazu"/>
-                            <Button fx:id="throttleDownButton" text="Ujmij gazu"/>
+                            <Button fx:id="throttleUpButton" text="Dodaj gazu" onAction="#onThrottleUpButton"/>
+                            <Button fx:id="throttleDownButton" text="Ujmij gazu" onAction="#onThrottleDownButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -88,17 +89,17 @@
                     <VBox spacing="6">
                         <GridPane hgap="5" vgap="4">
                             <Label text="Nazwa" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                            <TextField fx:id="clutchNameTextField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="clutchNameTextField" editable="false" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                             <Label text="Cena" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                            <TextField fx:id="clutchPriceTextField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <TextField fx:id="clutchPriceTextField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                             <Label text="Waga" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                            <TextField fx:id="clutchWeightTextField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <TextField fx:id="clutchWeightTextField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                             <Label text="Stan" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                            <TextField fx:id="clutchStateTextField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <TextField fx:id="clutchStateTextField" editable="false" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                         </GridPane>
                         <HBox spacing="5">
-                            <Button fx:id="clutchPressButton" text="Naciśnij"/>
-                            <Button fx:id="clutchReleaseButton" text="Zwolnij"/>
+                            <Button fx:id="clutchPressButton" text="Naciśnij" onAction="#onClutchPressButton"/>
+                            <Button fx:id="clutchReleaseButton" text="Zwolnij" onAction="#onClutchReleaseButton"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
