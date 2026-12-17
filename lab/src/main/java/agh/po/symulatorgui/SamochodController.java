@@ -1,9 +1,14 @@
 package agh.po.symulatorgui;
 
 import agh.po.symulator.Samochod;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import java.io.IOException;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -17,8 +22,9 @@ import agh.po.symulator.SkrzyniaBiegow;
 import agh.po.symulator.Sprzeglo;
 import agh.po.symulator.Komponent;
 import javafx.scene.control.Alert;
+import agh.po.symulator.SamochodListener;
 
-public class SamochodController {
+public class SamochodController implements SamochodListener {
 
     // ---------- Samochod ----------
     @FXML
@@ -103,14 +109,47 @@ public class SamochodController {
         samochody.add(stworzSamochod("BMW M3", "WA 55555", 1600, 400, 250));
 
         carComboBox.setItems(samochody);
-        carComboBox.setOnAction(event -> {
-            samochod = carComboBox.getSelectionModel().getSelectedItem();
-            refresh();
-        });
+        carComboBox.setOnAction(event ->
+                ustawAktywny(carComboBox.getSelectionModel().getSelectedItem()));
 
-        // selectFirst() z kodu nie uruchamia setOnAction, wiec ustawiamy samochod i odswiezamy sami
+        // selectFirst() z kodu nie uruchamia setOnAction, wiec ustawAktywny wolamy sami
         carComboBox.getSelectionModel().selectFirst();
-        samochod = carComboBox.getSelectionModel().getSelectedItem();
+        ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
+
+        // klikniecie na mapie = nowy cel jazdy (wspolrzedne sa wzgledem mapPane)
+        mapPane.setOnMouseClicked(event -> {
+            if (samochod == null) {
+                return; // wszystkie samochody usuniete - nie ma czym jechac
+            }
+            // pozycja z modelu przesuwa carBox, ktory w FXML stoi juz na layoutX/layoutY,
+            // wiec odejmujemy to przesuniecie i pol ikony - wtedy srodek ikony trafia w klikniety punkt
+            double x = event.getX() - carBox.getLayoutX() - carBox.getWidth() / 2;
+            double y = event.getY() - carBox.getLayoutY() - carBox.getHeight() / 2;
+
+            // cel ograniczamy tak, zeby cala ikona zostala na mapie (przy brzegu nie wjedzie na panele obok)
+            double minX = -carBox.getLayoutX();
+            double minY = -carBox.getLayoutY();
+            double maxX = mapPane.getWidth() - carBox.getLayoutX() - carBox.getWidth();
+            double maxY = mapPane.getHeight() - carBox.getLayoutY() - carBox.getHeight();
+            x = Math.max(minX, Math.min(x, maxX));
+            y = Math.max(minY, Math.min(y, maxY));
+
+            samochod.jedzDo(new Pozycja(x, y));
+        });
+    }
+
+    // samochod powiadamia nas o zmianie stanu - takze z WLASNEGO watku,
+    // a kontrolki JavaFX wolno zmieniac tylko w watku JavaFX -> runLater
+    @Override
+    public void update() {
+        Platform.runLater(() -> refresh());
+    }
+
+    // wypisujemy sie ze starego samochodu i zapisujemy do nowego
+    private void ustawAktywny(Samochod nowy) {
+        if (samochod != null) samochod.removeListener(this);
+        samochod = nowy;
+        if (samochod != null) samochod.addListener(this);
         refresh();
     }
 
@@ -136,70 +175,129 @@ public class SamochodController {
     @FXML
     private void onStartButton() {
         samochod.wlacz();
-        refresh();
+
     }
 
     @FXML
     private void onStopButton() {
         samochod.wylacz();
-        refresh();
+
     }
 
     @FXML
     private void onGearUpButton() {
         try {
-            samochod.getSkrzynia().zwiekszBieg();
+            samochod.zwiekszBieg();
         } catch (Exception e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
+
     }
 
     @FXML
     private void onGearDownButton() {
         try {
-            samochod.getSkrzynia().zmniejszBieg();
+            samochod.zmniejszBieg();
         } catch (Exception e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
+
     }
 
     @FXML
     private void onThrottleUpButton() {
         try {
-            samochod.getSilnik().zwiekszObroty();
+            samochod.zwiekszObroty();
         } catch (IllegalStateException e) { // silnik wylaczony
             pokazBlad(e.getMessage());
         }
-        refresh();
+
     }
 
     @FXML
     private void onThrottleDownButton() {
         try {
-            samochod.getSilnik().zmniejszObroty();
+            samochod.zmniejszObroty();
         } catch (IllegalStateException e) { // silnik wylaczony
             pokazBlad(e.getMessage());
         }
-        refresh();
+
     }
 
     @FXML
     private void onClutchPressButton() {
-        samochod.getSkrzynia().getSprzeglo().wcisnij();
-        refresh();
+        samochod.wcisnijSprzeglo();
+
     }
 
     @FXML
     private void onClutchReleaseButton() {
-        samochod.getSkrzynia().getSprzeglo().zwolnij();
-        refresh();
+        samochod.zwolnijSprzeglo();
+
+    }
+
+    // =================== DODAWANIE SAMOCHODU ===================
+
+    @FXML
+    private void onAddCarButton() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("dodaj-samochod-view.fxml"));
+        Stage stage = new Stage();
+        stage.setScene(new Scene(loader.load()));
+        stage.setTitle("Dodaj nowy samochód");
+        DodajSamochodController ctrl = loader.getController();
+        ctrl.setMainController(this);
+        stage.show();
+    }
+
+    // wolane z okna dodawania po poprawnej walidacji
+    public void dodajSamochod(Samochod nowy) {
+        samochody.add(nowy);
+        carComboBox.getSelectionModel().select(nowy);
+        ustawAktywny(nowy); // select() z kodu nie uruchamia setOnAction
+    }
+
+    // =================== USUWANIE SAMOCHODU ===================
+
+    @FXML
+    private void onRemoveCarButton() {
+        if (samochod == null) {
+            return; // lista jest juz pusta
+        }
+        Samochod usuwany = samochod;
+        ustawAktywny(null);         // wypisujemy sie z usuwanego samochodu
+        samochody.remove(usuwany);
+        usuwany.interrupt();        // konczymy jego watek: sleep() rzuci InterruptedException, a run() zrobi return
+
+        if (!samochody.isEmpty()) {
+            // select z kodu nie uruchamia setOnAction, wiec ustawAktywny wolamy sami
+            carComboBox.getSelectionModel().selectFirst();
+            ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
+        } else {
+            carComboBox.getSelectionModel().clearSelection();
+        }
+    }
+
+    public boolean czyNumerZajety(String nrRejestracyjny) {
+        for (Samochod s : samochody) {
+            if (s.getNrRejestracyjny().equalsIgnoreCase(nrRejestracyjny)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // =================== WIDOK ===================
 
     private void refresh() {
+        // po usunieciu ostatniego samochodu nie ma czego pokazywac
+        boolean jestSamochod = samochod != null;
+        ustawPrzyciskiAkcji(jestSamochod);
+        carBox.setVisible(jestSamochod);
+        if (!jestSamochod) {
+            wyczyscPola();
+            return;
+        }
+
         // samochod
         modelTextField.setText(samochod.getModel());
         registrationTextField.setText(samochod.getNrRejestracyjny());
@@ -224,6 +322,25 @@ public class SamochodController {
         carLabel.setText(samochod.getModel());
         carBox.setTranslateX(samochod.getPozycja().getX());
         carBox.setTranslateY(samochod.getPozycja().getY());
+    }
+
+    // bez wybranego samochodu przyciski akcji sa wylaczone - nie da sie kliknac i dostac NullPointerException
+    private void ustawPrzyciskiAkcji(boolean aktywne) {
+        Button[] przyciski = {startButton, stopButton, gearUpButton, gearDownButton,
+                throttleUpButton, throttleDownButton, clutchPressButton, clutchReleaseButton, removeCarButton};
+        for (Button b : przyciski) {
+            b.setDisable(!aktywne);
+        }
+    }
+
+    private void wyczyscPola() {
+        TextField[] pola = {modelTextField, registrationTextField, carWeightTextField, speedTextField,
+                gearboxNameTextField, gearboxPriceTextField, gearboxWeightTextField, gearTextField,
+                engineNameTextField, enginePriceTextField, engineWeightTextField, rpmTextField,
+                clutchNameTextField, clutchPriceTextField, clutchWeightTextField, clutchStateTextField};
+        for (TextField pole : pola) {
+            pole.clear();
+        }
     }
 
     private void pokazKomponent(Komponent k, TextField nazwa, TextField cena, TextField waga) {

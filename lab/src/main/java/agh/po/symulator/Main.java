@@ -1,7 +1,7 @@
 package agh.po.symulator;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         Sprzeglo sprzeglo = new Sprzeglo("firma", "model");
         SkrzyniaBiegow skrzynia = new SkrzyniaBiegow("firma", "model", 6, sprzeglo);
         Silnik silnik = new Silnik("firma", "model", 6000);
@@ -45,5 +45,19 @@ public class Main {
 
         autko.wylacz();
         System.out.println("Obroty i bieg po wylaczeniu: " + silnik.getObroty() + " " + skrzynia.getAktualnyBieg());
+
+        Sprzeglo sprzeglo2 = new Sprzeglo("firma", "model");
+        Samochod auto2 = new Samochod(new Silnik("firma", "model", 6000),
+                new SkrzyniaBiegow("firma", "model", 6, sprzeglo2), new Pozycja(0, 0));
+        auto2.wlacz();
+        auto2.wcisnijSprzeglo();
+        auto2.zwiekszBieg();
+        auto2.zwiekszBieg();
+        auto2.zwolnijSprzeglo();
+        auto2.jedzDo(new Pozycja(100, 0));
+        for (int i = 1; i <= 20; i++) { // 20 x 100 ms = 2 s
+            Thread.sleep(100);
+            System.out.println("t = " + i * 100 + " ms: " + auto2.getPozycja().getPozycja());
+        }
     }
 }

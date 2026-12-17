@@ -42,7 +42,10 @@ public class Pozycja {
         // wektor do celu dzielimy przez jego dlugosc (normalizacja) i mnozymy przez dlugosc kroku
         aktualizujPozycje(dx / odleglosc * krok, dy / odleglosc * krok);
     }
-
+    public boolean rowna(Pozycja inna) {
+        final double EPS = 0.001;
+        return Math.abs(x - inna.x) < EPS && Math.abs(y - inna.y) < EPS;
+    }
     public boolean jestW(Pozycja inna) {
         return x == inna.x && y == inna.y;
     }
